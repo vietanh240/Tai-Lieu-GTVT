@@ -1,0 +1,279 @@
+---------------Router-1-----------
+en
+conf t
+hostname R-UTC
+enable secret UTC@123
+exit
+wr mem
+conf t
+interface fa0/0
+ip address 162.119.203.225 255.255.255.240
+ipv6 address 24C1:D8E0:0:5::1/64
+speed 100
+duplex full
+no shut
+interface fa0/1
+ip address 162.119.203.129 255.255.255.192
+ipv6 address 24C1:D8E0:0:3::1/64
+speed 100
+duplex full
+no shut
+interface fa1/0
+ip address 162.119.202.1 255.255.255.0
+ipv6 address 24C1:D8E0:0:1::1/64
+speed 100
+duplex full
+no shut
+interface fa1/1
+ip address 162.119.203.249 255.255.255.252
+ipv6 address 24C1:D8E0:0:7::1/64
+no shut
+exit
+ip route 0.0.0.0 0.0.0.0 162.119.203.250
+ipv6 route ::/0 24C1:D8E0:0:7::2
+ip cef
+ipv6 unicast-routing
+ipv6 cef
+-----DHCP Router1----
+conf t
+ip dhcp pool UTC-pool
+network 162.119.203.224 255.255.255.240
+default-router 162.119.203.225
+dns-server 162.119.203.131
+ex
+ex
+show ip dhcp pool
+
+---------------Router-2-----------
+en
+conf t
+hostname R-UTC2
+enable secret UTC@123
+exit
+wr mem
+conf t
+interface fa0/0
+ip address 162.119.203.241 255.255.255.248
+ipv6 address 24C1:D8E0:0:6::1/64
+speed 100
+duplex full
+no shut
+interface fa0/1
+ip address 162.119.203.193 255.255.255.224
+ipv6 address 24C1:D8E0:0:4::1/64
+speed 100
+duplex full
+no shut
+interface fa1/0
+ip address 162.119.203.1 255.255.255.128
+ipv6 address 24C1:D8E0:0:2::1/64
+speed 100
+duplex full
+no shut
+interface fa1/1
+ip address 162.119.203.250 255.255.255.252
+ipv6 address 24C1:D8E0:0:7::2/64
+no shut
+exit
+ip route 162.119.202.0 255.255.255.0 162.119.203.249
+ip route 162.119.203.128 255.255.255.192 162.119.203.249
+ip route 162.119.203.224 255.255.255.240 162.119.203.249
+ipv6 route 24C1:D8E0:0:1::/64 24C1:D8E0:0:7::1
+ipv6 route 24C1:D8E0:0:3::/64 24C1:D8E0:0:7::1
+ipv6 route 24C1:D8E0:0:5::/64 24C1:D8E0:0:7::1
+ip cef
+ipv6 unicast-routing
+ipv6 cef
+
+---------SW-UTC-01-----------
+en
+conf t
+hostname SW-UTC-01
+enable secret UTC@123
+exit
+wri mem
+conf t
+vlan 2
+name VL10
+exit
+vlan 3
+name VL11
+exit
+vlan 4
+name VL12
+end
+conf t
+int fa0/10
+switchport mode access
+switchport access vlan 2
+exit
+int fa0/1
+switchport mode access
+switchport access vlan 3
+speed 100
+duplex full
+exit
+int fa0/11
+switchport mode access
+switchport access vlan 3
+exit
+int fa0/2
+switchport mode access
+switchport access vlan 2
+speed 100
+duplex full
+exit
+int fa0/12
+switchport mode access
+switchport access vlan 4
+exit
+int g0/1
+speed 100
+duplex full
+description Trunk-Port
+switchport mode trunk
+switchport trunk allowed vlan 2,3,4
+exit
+exit
+show vlan brief
+---------SW-UTC-02-----------
+en
+conf t
+hostname SW-UTC-02
+enable secret UTC@123
+exit
+wri mem
+conf t
+vlan 2
+name VL10
+exit
+vlan 3
+name VL11
+exit
+vlan 4
+name VL12
+end
+conf t
+int fa0/1
+switchport mode access
+switchport access vlan 2
+exit
+int fa0/2
+switchport mode access
+switchport access vlan 3
+exit
+int fa0/3
+switchport mode access
+switchport access vlan 4
+exit
+int fa0/4
+switchport mode access
+switchport access vlan 4
+speed 100
+duplex full
+exit
+int g0/1
+speed 100
+duplex full
+description Trunk-Port
+switchport mode trunk
+switchport trunk allowed vlan 2,3,4
+exit
+exit
+show vlan brief
+---------SW-UTC2-01-----------
+en
+conf t
+hostname SW-UTC2-01
+enable secret UTC@123
+exit
+wri mem
+conf t
+vlan 2
+name VL20
+exit
+vlan 3
+name VL21
+exit
+vlan 4
+name VL22
+end
+conf t
+int fa0/10
+switchport mode access
+switchport access vlan 2
+exit
+int fa0/1
+speed 100
+duplex full
+switchport mode access
+switchport access vlan 3
+exit
+int fa0/11
+switchport mode access
+switchport access vlan 3
+exit
+int fa0/2
+speed 100
+duplex full
+switchport mode access
+switchport access vlan 2
+exit
+int fa0/12
+switchport mode access
+switchport access vlan 4
+exit
+int g0/1
+speed 100
+duplex full
+description Trunk-Port
+switchport mode trunk
+switchport trunk allowed vlan 2,3,4
+exit
+exit
+show vlan brief
+---------SW-UTC2-02-----------
+en
+conf t
+hostname SW-UTC2-02
+enable secret UTC@123
+exit
+wri mem
+conf t
+vlan 2
+name VL20
+exit
+vlan 3
+name VL21
+exit
+vlan 4
+name VL22
+end
+conf t
+int fa0/1
+switchport mode access
+switchport access vlan 2
+exit
+int fa0/2
+switchport mode access
+switchport access vlan 3
+exit
+int fa0/3
+switchport mode access
+switchport access vlan 4
+exit
+int fa0/4
+speed 100
+duplex full
+switchport mode access
+switchport access vlan 4
+exit
+int g0/1
+speed 100
+duplex full
+description Trunk-Port
+switchport mode trunk
+switchport trunk allowed vlan 2,3,4
+exit
+exit
+show vlan brief
